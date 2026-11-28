@@ -2,11 +2,13 @@
 import {
   registerPlayer as apiRegister,
   loginPlayer as apiLogin,
+  verifyPlayerEmail,
   getCurrentPlayer,
   logoutPlayer,
   getLeaderboard
 } from './api.js';
 
+import { isEmailJsConfigured, sendVerificationEmail } from './emailjs.js';
 import { bindGameEvents } from './events.js';
 import { setCurrentPlayer, showMenu } from './game.js';
 
@@ -60,6 +62,11 @@ async function handleRegister(event) {
 
   message.classList.remove('ok');
 
+  if (!isEmailJsConfigured()) {
+    message.textContent = 'Email verification is not configured. Set the EmailJS values in emailjs-config.js.';
+    return;
+  }
+
   if (!name || !email || !password || !confirmPassword) {
     message.textContent = 'Please fill in all fields.';
     return;
@@ -71,16 +78,21 @@ async function handleRegister(event) {
   }
 
   try {
-    await apiRegister({ name, email, password });
+    const result = await apiRegister({ name, email, password });
+
+    const verificationUrl = new URL('./index.html', window.location.href);
+    verificationUrl.searchParams.set('verify', result.verificationToken);
+    verificationUrl.hash = 'login';
+
+    await sendVerificationEmail({
+      email,
+      name,
+      verificationLink: verificationUrl.toString()
+    });
 
     $('signupForm').reset();
-    $('loginEmail').value = email;
-
-    $('loginErr').textContent =
-      'Account created successfully. Please log in.';
-
-    $('loginErr').classList.add('ok');
-    location.hash = 'login';
+    message.textContent = 'Verification email sent. Open the link in your inbox to activate your account.';
+    message.classList.add('ok');
 
   } catch (error) {
     message.textContent = error.message;
@@ -125,6 +137,24 @@ function setPlayer(player) {
 }
 
 async function restoreSession() {
+  const verificationToken = new URLSearchParams(location.search).get('verify');
+
+  if (verificationToken) {
+    try {
+      const result = await verifyPlayerEmail(verificationToken);
+      history.replaceState(null, '', `${location.pathname}#login`);
+      route();
+      $('loginErr').textContent = result.message;
+      $('loginErr').classList.add('ok');
+    } catch (error) {
+      history.replaceState(null, '', `${location.pathname}#login`);
+      route();
+      $('loginErr').textContent = error.message;
+    }
+
+    return;
+  }
+
   try {
     const result = await getCurrentPlayer();
 

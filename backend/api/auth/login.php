@@ -18,7 +18,7 @@ if ($email === '' || $password === '') {
 
 try {
 	$statement = $pdo->prepare(
-		'SELECT id, name, email, password_hash
+		'SELECT id, name, email, password_hash, email_verified
 		 FROM players
 		 WHERE email = :email
 		 LIMIT 1'
@@ -31,6 +31,13 @@ try {
 			'success' => false,
 			'message' => 'Invalid email or password.'
 		], 401);
+	}
+
+	if ((int) $player['email_verified'] !== 1) {
+		sendJson([
+			'success' => false,
+			'message' => 'Please verify your email before logging in.'
+		], 403);
 	}
 
 	session_regenerate_id(true);

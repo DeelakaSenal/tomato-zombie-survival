@@ -7,7 +7,7 @@ The player controls a tomato character, shoots approaching zombies, survives inc
 
 ## Main Features
 
-- Player registration and login
+- Player registration with email verification and login
 - Individual player profiles
 - 2D top-down survival gameplay
 - WASD and arrow-key movement
@@ -69,6 +69,15 @@ The player controls a tomato character, shoots approaching zombies, survives inc
 5. Open the application:
 
    `http://127.0.0.1:8000/frontend/`
+
+6. Configure EmailJS before registering players:
+
+   - Create an EmailJS email service and a template.
+   - In the template, set the recipient to `{{to_email}}`, address the player as `{{to_name}}`, and include `{{verification_link}}` as the verification link.
+   - Copy the EmailJS public key, service ID and template ID into `frontend/assets/js/emailjs-config.js`.
+   - Restrict the EmailJS allowed origins to the deployed site and your local development origin.
+
+   The public key is intended for browser use. Do not put an EmailJS private key in frontend code. Verification links expire after 24 hours, and existing accounts are kept verified during the automatic SQLite schema migration.
 
 ## Game Controls
 

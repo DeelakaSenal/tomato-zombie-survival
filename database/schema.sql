@@ -3,6 +3,9 @@ CREATE TABLE IF NOT EXISTS players (
 	name TEXT NOT NULL,
 	email TEXT NOT NULL UNIQUE,
 	password_hash TEXT NOT NULL,
+	email_verified INTEGER NOT NULL DEFAULT 0,
+	verification_token_hash TEXT,
+	verification_expires_at TEXT,
 	created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 

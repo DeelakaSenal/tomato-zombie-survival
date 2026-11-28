@@ -41,39 +41,57 @@ if (strlen($password) < 8) {
 
 try {
 	$check = $pdo->prepare(
-		'SELECT id FROM players WHERE email = :email LIMIT 1'
+		'SELECT id, email_verified FROM players WHERE email = :email LIMIT 1'
 	);
 	$check->execute(['email' => $email]);
+	$existingPlayer = $check->fetch();
 
-	if ($check->fetch()) {
+	if ($existingPlayer && (int) $existingPlayer['email_verified'] === 1) {
 		sendJson([
 			'success' => false,
 			'message' => 'An account with this email already exists.'
 		], 409);
 	}
 
-	$statement = $pdo->prepare(
-		'INSERT INTO players (name, email, password_hash)
-		 VALUES (:name, :email, :password_hash)'
-	);
-	$statement->execute([
-		'name' => $name,
-		'email' => $email,
-		'password_hash' => password_hash($password, PASSWORD_DEFAULT)
-	]);
+	$verificationToken = bin2hex(random_bytes(32));
+	$verificationTokenHash = hash('sha256', $verificationToken);
+	$verificationExpiresAt = gmdate('Y-m-d H:i:s', time() + 86400);
 
-	$playerId = (int) $pdo->lastInsertId();
-	session_regenerate_id(true);
-	$_SESSION['player_id'] = $playerId;
+	if ($existingPlayer) {
+		$statement = $pdo->prepare(
+			'UPDATE players
+			 SET name = :name,
+			     password_hash = :password_hash,
+			     verification_token_hash = :token_hash,
+			     verification_expires_at = :expires_at
+			 WHERE id = :id'
+		);
+		$statement->execute([
+			'name' => $name,
+			'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+			'token_hash' => $verificationTokenHash,
+			'expires_at' => $verificationExpiresAt,
+			'id' => $existingPlayer['id']
+		]);
+	} else {
+		$statement = $pdo->prepare(
+			'INSERT INTO players
+			 (name, email, password_hash, email_verified, verification_token_hash, verification_expires_at)
+			 VALUES (:name, :email, :password_hash, 0, :token_hash, :expires_at)'
+		);
+		$statement->execute([
+			'name' => $name,
+			'email' => $email,
+			'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+			'token_hash' => $verificationTokenHash,
+			'expires_at' => $verificationExpiresAt
+		]);
+	}
 
 	sendJson([
 		'success' => true,
-		'message' => 'Account created successfully.',
-		'player' => [
-			'id' => $playerId,
-			'name' => $name,
-			'email' => $email
-		]
+		'message' => 'Check your email for a verification link.',
+		'verificationToken' => $verificationToken
 	], 201);
 } catch (PDOException $exception) {
 	error_log($exception->getMessage());

@@ -43,6 +43,12 @@ export const loginPlayer = (payload) =>
     body: JSON.stringify(payload)
   });
 
+export const verifyPlayerEmail = (token) =>
+  apiRequest('auth/verify-email.php', {
+    method: 'POST',
+    body: JSON.stringify({ token })
+  });
+
 export const getCurrentPlayer = () =>
   apiRequest('auth/me.php');
 

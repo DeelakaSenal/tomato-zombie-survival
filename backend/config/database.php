@@ -23,6 +23,19 @@ try {
 	}
 
 	$pdo->exec($schema);
+	$playerColumns = $pdo->query('PRAGMA table_info(players)')->fetchAll(PDO::FETCH_COLUMN, 1);
+
+	if (!in_array('email_verified', $playerColumns, true)) {
+		$pdo->exec('ALTER TABLE players ADD COLUMN email_verified INTEGER NOT NULL DEFAULT 1');
+	}
+
+	if (!in_array('verification_token_hash', $playerColumns, true)) {
+		$pdo->exec('ALTER TABLE players ADD COLUMN verification_token_hash TEXT');
+	}
+
+	if (!in_array('verification_expires_at', $playerColumns, true)) {
+		$pdo->exec('ALTER TABLE players ADD COLUMN verification_expires_at TEXT');
+	}
 } catch (PDOException $exception) {
 	error_log($exception->getMessage());
 
