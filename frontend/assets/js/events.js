@@ -13,10 +13,21 @@ import {
   skipPuzzle,
   continueAfterPuzzle
 } from './game.js';
+import { isSoundEnabled, toggleSound } from './audio.js';
 
 const $ = (id) => document.getElementById(id);
 
 export function bindGameEvents() {
+  const soundButton = $('soundBtn');
+
+  function updateSoundButton(soundEnabled) {
+    soundButton.textContent = soundEnabled ? '🔊 Sound' : '🔇 Muted';
+    soundButton.setAttribute('aria-pressed', String(soundEnabled));
+    soundButton.setAttribute('aria-label', 'Sound effects');
+  }
+
+  updateSoundButton(isSoundEnabled());
+
   document.addEventListener('keydown', (event) => {
     if (typeof event.key !== 'string') {
       return;
@@ -104,6 +115,9 @@ export function bindGameEvents() {
   $('againBtn').addEventListener('click', startGame);
   $('dashBtn').addEventListener('click', showMenu);
   $('pauseBtn').addEventListener('click', togglePause);
+  soundButton.addEventListener('click', () => {
+    updateSoundButton(toggleSound());
+  });
   $('resumeBtn').addEventListener('click', togglePause);
 
   $('pzForm').addEventListener('submit', submitPuzzleAnswer);
