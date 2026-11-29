@@ -1,6 +1,7 @@
 
 import { getPuzzle } from './puzzles.js';
 import { saveGameScore } from './api.js';
+import { playSound, unlockAudio } from './audio.js';
 
 export const canvas = document.getElementById('cv');
 const ctx = canvas.getContext('2d');
@@ -119,6 +120,8 @@ export function showMenu() {
 }
 
 export function startGame() {
+  unlockAudio();
+
   if (document.activeElement instanceof HTMLElement) {
     document.activeElement.blur();
   }
@@ -195,6 +198,7 @@ function shoot() {
   );
 
   const powered = gameState.weaponActiveTimer > 0;
+  playSound(powered ? 'powerShot' : 'shot');
   const shotAngles = powered
     ? [aimAngle - .2, aimAngle, aimAngle + .2]
     : [aimAngle];
@@ -239,6 +243,7 @@ function updateWeaponPickup(dt, player) {
       gameState.weaponActiveTimer = POWER_WEAPON_DURATION;
       gameState.weaponSpawnTimer = 18;
       burst(player.x, player.y, '#ffd166', 24);
+      playSound('pickup');
     }
 
     return;
@@ -396,6 +401,7 @@ export function submitPuzzleAnswer(event) {
     );
 
     gameState.score += 50;
+    playSound('correct');
 
     $('pzMsg').textContent =
       '✓ Correct! +1 life and +50 bonus score';
@@ -403,6 +409,7 @@ export function submitPuzzleAnswer(event) {
     $('pzMsg').className = 'msg good';
 
   } else {
+    playSound('incorrect');
     $('pzMsg').textContent =
       `✗ Incorrect — the answer was ${gameState.puzzle.answer}. No extra life.`;
 
@@ -454,6 +461,7 @@ async function endGame() {
 
   gameState.mode = 'over';
   clearInput();
+  playSound('gameOver');
 
   $('goScore').textContent = gameState.score;
   $('goWave').textContent = gameState.wave;
@@ -568,6 +576,7 @@ function update(dt) {
 
       if (distance(bullet, zombie) < zombie.r + (bullet.r || 4)) {
         bullet.dead = true;
+        playSound('hit');
 
         burst(
           bullet.x,
@@ -580,6 +589,7 @@ function update(dt) {
 
         if (zombie.hp <= 0) {
           zombie.dead = true;
+          playSound('kill');
 
           gameState.score += zombie.big ? 25 : 10;
           gameState.kills++;
@@ -597,6 +607,7 @@ function update(dt) {
           if (nextWave > gameState.wave) {
             gameState.wave = nextWave;
             gameState.banner = 1.6;
+            playSound('wave');
 
             if (gameState.wave >= 2) {
               spawnZombie(gameState.wave >= 4 ? 'brute' : 'armored');
@@ -616,6 +627,7 @@ function update(dt) {
       gameState.lives--;
       gameState.invulnerability = 2;
       gameState.shake = 12;
+      playSound('damage');
 
       burst(
         p.x,

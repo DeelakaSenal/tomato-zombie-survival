@@ -179,8 +179,12 @@ button:disabled {
 }
 
 .hud button {
-  margin-left: auto;
+  margin-left: 0;
   padding: 8px 14px;
+}
+
+.hud #pauseBtn {
+  margin-left: auto;
 }
 
 .stage {
