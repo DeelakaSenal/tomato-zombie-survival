@@ -32,6 +32,7 @@ const distance = (a, b) =>
 
 const START_LIVES = 3;
 const MAX_LIVES = 5;
+const RECOVERY_INVULNERABILITY_SECONDS = 4;
 
 const overlays = [
   'menuOv',
@@ -203,7 +204,7 @@ function shoot() {
   );
 }
 
-function spawnZombie() {
+function spawnZombie(forcedType = null) {
   const side = Math.floor(Math.random() * 4);
   const margin = 24;
 
@@ -224,20 +225,26 @@ function spawnZombie() {
     y = Math.random() * HEIGHT;
   }
 
-  const big =
-    gameState.wave >= 3 && Math.random() < .2;
+  const brute = forcedType === 'brute' ||
+    (!forcedType && gameState.wave >= 4 && Math.random() < .18);
+  const armored =
+    !brute && (forcedType === 'armored' ||
+      (!forcedType && gameState.wave >= 2 && Math.random() < .35));
+  const type = brute ? 'brute' : armored ? 'armored' : 'regular';
+  const big = type === 'brute';
 
   gameState.zombies.push({
     x,
     y,
-    r: big ? 20 : 15,
-    hp: big ? 2 : 1,
+    r: big ? 21 : armored ? 17 : 15,
+    hp: big ? 3 : armored ? 2 : 1,
     speed:
-      (big ? .75 : 1) *
+      (big ? .9 : armored ? 1.05 : 1) *
       (50 + gameState.wave * 9 + Math.random() * 20),
     wobble: Math.random() * 6,
     angle: 0,
-    big
+    big,
+    type
   });
 }
 
@@ -357,21 +364,21 @@ export function continueAfterPuzzle() {
   for (const zombie of gameState.zombies) {
     const d = distance(zombie, gameState.player);
 
-    if (d < 150) {
+    if (d < 190) {
       const angle = Math.atan2(
         zombie.y - gameState.player.y,
         zombie.x - gameState.player.x
       );
 
       zombie.x =
-        gameState.player.x + Math.cos(angle) * 150;
+        gameState.player.x + Math.cos(angle) * 190;
 
       zombie.y =
-        gameState.player.y + Math.sin(angle) * 150;
+        gameState.player.y + Math.sin(angle) * 190;
     }
   }
 
-  gameState.invulnerability = 2;
+  gameState.invulnerability = RECOVERY_INVULNERABILITY_SECONDS;
   gameState.mode = 'play';
 
   hideOverlays();
@@ -526,6 +533,10 @@ function update(dt) {
           if (nextWave > gameState.wave) {
             gameState.wave = nextWave;
             gameState.banner = 1.6;
+
+            if (gameState.wave >= 2) {
+              spawnZombie(gameState.wave >= 4 ? 'brute' : 'armored');
+            }
           }
 
           updateHud();
@@ -696,7 +707,11 @@ function drawZombie(z) {
 
   const sway = Math.sin(z.wobble) * 3;
 
-  ctx.fillStyle = z.big ? '#4f8f45' : '#78c75f';
+  ctx.fillStyle = z.type === 'brute'
+    ? '#a64b37'
+    : z.type === 'armored'
+      ? '#4c91a3'
+      : '#78c75f';
 
   ctx.fillRect(
     z.r * .4,
@@ -717,8 +732,20 @@ function drawZombie(z) {
   ctx.fill();
 
   ctx.lineWidth = 2;
-  ctx.strokeStyle = '#2f5a2a';
+  ctx.strokeStyle = z.type === 'brute'
+    ? '#55251d'
+    : z.type === 'armored'
+      ? '#1d5361'
+      : '#2f5a2a';
   ctx.stroke();
+
+  if (z.type !== 'regular') {
+    ctx.strokeStyle = z.type === 'brute' ? '#f0a15e' : '#b2edf3';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, z.r + 3, 0, Math.PI * 2);
+    ctx.stroke();
+  }
 
   ctx.fillStyle = '#fff';
   ctx.beginPath();
