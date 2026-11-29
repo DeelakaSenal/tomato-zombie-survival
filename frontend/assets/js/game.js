@@ -33,6 +33,7 @@ const distance = (a, b) =>
 const START_LIVES = 3;
 const MAX_LIVES = 5;
 const RECOVERY_INVULNERABILITY_SECONDS = 4;
+const POWER_WEAPON_DURATION = 8;
 
 const overlays = [
   'menuOv',
@@ -54,6 +55,9 @@ export const gameState = {
   invulnerability: 0,
   cooldown: 0,
   spawnTimer: 1,
+  weaponPickup: null,
+  weaponSpawnTimer: 5,
+  weaponActiveTimer: 0,
   shake: 0,
   banner: 0,
   elapsed: 0,
@@ -138,6 +142,9 @@ export function startGame() {
     invulnerability: 0,
     cooldown: 0,
     spawnTimer: 1,
+    weaponPickup: null,
+    weaponSpawnTimer: 5,
+    weaponActiveTimer: 0,
     shake: 0,
     banner: 1.6,
     elapsed: 0,
@@ -182,26 +189,81 @@ function burst(x, y, colour, count) {
 function shoot() {
   const p = gameState.player;
 
-  const angle = Math.atan2(
+  const aimAngle = Math.atan2(
     mouse.y - p.y,
     mouse.x - p.x
   );
 
-  gameState.cooldown = .17;
+  const powered = gameState.weaponActiveTimer > 0;
+  const shotAngles = powered
+    ? [aimAngle - .2, aimAngle, aimAngle + .2]
+    : [aimAngle];
 
-  gameState.bullets.push({
-    x: p.x + Math.cos(angle) * 26,
-    y: p.y + Math.sin(angle) * 26,
-    vx: Math.cos(angle) * 620,
-    vy: Math.sin(angle) * 620
-  });
+  gameState.cooldown = powered ? .28 : .17;
 
-  burst(
-    p.x + Math.cos(angle) * 28,
-    p.y + Math.sin(angle) * 28,
-    '#ffe66d',
-    3
-  );
+  for (const angle of shotAngles) {
+    gameState.bullets.push({
+      x: p.x + Math.cos(angle) * 26,
+      y: p.y + Math.sin(angle) * 26,
+      vx: Math.cos(angle) * 620,
+      vy: Math.sin(angle) * 620,
+      r: powered ? 5 : 4,
+      powered
+    });
+
+    burst(
+      p.x + Math.cos(angle) * 28,
+      p.y + Math.sin(angle) * 28,
+      powered ? '#ff9b42' : '#ffe66d',
+      powered ? 2 : 3
+    );
+  }
+}
+
+function updateWeaponPickup(dt, player) {
+  if (gameState.weaponActiveTimer > 0) {
+    gameState.weaponActiveTimer = Math.max(
+      0,
+      gameState.weaponActiveTimer - dt
+    );
+  }
+
+  if (gameState.weaponPickup) {
+    gameState.weaponPickup.lifetime -= dt;
+
+    if (gameState.weaponPickup.lifetime <= 0) {
+      gameState.weaponPickup = null;
+      gameState.weaponSpawnTimer = 8;
+    } else if (distance(gameState.weaponPickup, player) < player.r + 15) {
+      gameState.weaponPickup = null;
+      gameState.weaponActiveTimer = POWER_WEAPON_DURATION;
+      gameState.weaponSpawnTimer = 18;
+      burst(player.x, player.y, '#ffd166', 24);
+    }
+
+    return;
+  }
+
+  gameState.weaponSpawnTimer -= dt;
+
+  if (gameState.weaponSpawnTimer <= 0) {
+    let pickup;
+
+    for (let attempt = 0; attempt < 8; attempt++) {
+      pickup = {
+        x: 48 + Math.random() * (WIDTH - 96),
+        y: 48 + Math.random() * (HEIGHT - 96),
+        r: 15,
+        lifetime: 12
+      };
+
+      if (distance(pickup, player) >= 150) {
+        break;
+      }
+    }
+
+    gameState.weaponPickup = pickup;
+  }
 }
 
 function spawnZombie(forcedType = null) {
@@ -453,6 +515,8 @@ function update(dt) {
   p.x = clamp(p.x, p.r, WIDTH - p.r);
   p.y = clamp(p.y, p.r, HEIGHT - p.r);
 
+  updateWeaponPickup(dt, p);
+
   gameState.cooldown -= dt;
   gameState.invulnerability -= dt;
   gameState.banner -= dt;
@@ -502,7 +566,7 @@ function update(dt) {
         continue;
       }
 
-      if (distance(bullet, zombie) < zombie.r + 4) {
+      if (distance(bullet, zombie) < zombie.r + (bullet.r || 4)) {
         bullet.dead = true;
 
         burst(
@@ -792,6 +856,38 @@ function drawZombie(z) {
   ctx.restore();
 }
 
+function drawWeaponPickup(pickup) {
+  const pulse = Math.sin(gameState.elapsed * 6) * 2;
+
+  ctx.save();
+  ctx.translate(pickup.x, pickup.y);
+  ctx.globalAlpha = pickup.lifetime < 3
+    ? .55 + Math.sin(gameState.elapsed * 14) * .35
+    : 1;
+
+  ctx.fillStyle = 'rgba(255, 190, 65, .18)';
+  ctx.beginPath();
+  ctx.arc(0, 0, 22 + pulse, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.strokeStyle = '#ffd166';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(0, 0, 17 + pulse, 0, Math.PI * 2);
+  ctx.stroke();
+
+  ctx.fillStyle = '#ff9b42';
+  ctx.fillRect(-8, -4, 17, 8);
+  ctx.fillRect(8, -2, 10, 4);
+  ctx.fillRect(-4, 3, 5, 8);
+
+  ctx.fillStyle = '#fff3c4';
+  ctx.font = '700 10px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillText('POWER', 0, -27 - pulse);
+  ctx.restore();
+}
+
 function drawPlayer(p) {
   const angle = Math.atan2(
     mouse.y - p.y,
@@ -909,15 +1005,19 @@ function render() {
   ctx.drawImage(background, 0, 0);
 
   if (gameState.player) {
+    if (gameState.weaponPickup) {
+      drawWeaponPickup(gameState.weaponPickup);
+    }
+
     gameState.zombies.forEach(drawZombie);
 
-    ctx.shadowColor = '#ffe66d';
     ctx.shadowBlur = 10;
-    ctx.fillStyle = '#fff3a0';
 
     for (const bullet of gameState.bullets) {
+      ctx.shadowColor = bullet.powered ? '#ff8b38' : '#ffe66d';
+      ctx.fillStyle = bullet.powered ? '#ff9b42' : '#fff3a0';
       ctx.beginPath();
-      ctx.arc(bullet.x, bullet.y, 4, 0, Math.PI * 2);
+      ctx.arc(bullet.x, bullet.y, bullet.r || 4, 0, Math.PI * 2);
       ctx.fill();
     }
 
@@ -938,6 +1038,19 @@ function render() {
     }
 
     ctx.globalAlpha = 1;
+
+    if (gameState.weaponActiveTimer > 0) {
+      ctx.fillStyle = 'rgba(24, 18, 12, .82)';
+      ctx.fillRect(WIDTH - 150, 18, 132, 30);
+      ctx.fillStyle = '#ffd166';
+      ctx.font = '700 13px system-ui';
+      ctx.textAlign = 'center';
+      ctx.fillText(
+        `SPREAD ${gameState.weaponActiveTimer.toFixed(1)}s`,
+        WIDTH - 84,
+        38
+      );
+    }
   }
 
   ctx.restore();
