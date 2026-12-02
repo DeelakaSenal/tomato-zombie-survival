@@ -8,26 +8,18 @@ requireMethod('POST');
 $playerId = requireLogin();
 $data = getJsonInput();
 
-$score = filter_var($data['score'] ?? null, FILTER_VALIDATE_INT);
-$wave = filter_var($data['wave'] ?? null, FILTER_VALIDATE_INT);
-$duration = filter_var(
-	$data['duration_seconds'] ?? 0,
-	FILTER_VALIDATE_INT
-);
+$scoreData = validateScoreData($data);
 
-if (
-	$score === false ||
-	$wave === false ||
-	$duration === false ||
-	$score < 0 ||
-	$wave < 1 ||
-	$duration < 0
-) {
+if ($scoreData === null) {
 	sendJson([
 		'success' => false,
 		'message' => 'Invalid score information.'
 	], 422);
 }
+
+$score = $scoreData['score'];
+$wave = $scoreData['wave'];
+$duration = $scoreData['duration_seconds'];
 
 try {
 	$statement = $pdo->prepare(

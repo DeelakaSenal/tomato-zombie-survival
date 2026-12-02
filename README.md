@@ -83,11 +83,13 @@ The player controls a tomato character, shoots approaching zombies, survives inc
 
 ## Tests
 
-Run the PHP unit tests from the project root:
+Run all PHP and JavaScript unit tests from the project root (PHP 8.1+ and Node.js required):
 
 ```bash
-php tests/run.php
+npm test
 ```
+
+Run only the PHP or JavaScript suite with `npm run test:php` or `npm run test:js`. To see line, branch and function coverage for the JavaScript modules exercised by unit tests, run `npm run test:coverage`. Canvas gameplay and DOM event flows are browser-level behavior and are not included in this unit-test coverage report.
 
 ## Game Controls
 
