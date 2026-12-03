@@ -12,25 +12,25 @@ const BANANA_API_URL =
   'https://marcconrad.com/uob/banana/api.php?out=json&base64=yes';
 
 const fallbackPuzzles = [
-  { question: '� + � = 20', answer: 10 },
-  { question: '� + � + � = 24', answer: 8 },
-  { question: '� × 4 = 36', answer: 9 },
-  { question: '(� + 3) × 2 = 26', answer: 10 },
-  { question: '(� × 3) - 7 = 32', answer: 13 },
-  { question: '� × � = 49', answer: 7 },
-  { question: '� + � + 5 = 31', answer: 13 },
-  { question: '(� - 2) × 5 = 35', answer: 9 }
+  { question: '? + ? = 20', answer: 10 },
+  { question: '? + ? + ? = 24', answer: 8 },
+  { question: '? × 4 = 36', answer: 9 },
+  { question: '(? + 3) × 2 = 26', answer: 10 },
+  { question: '(? × 3) - 7 = 32', answer: 13 },
+  { question: '? × ? = 49', answer: 7 },
+  { question: '? + ? + 5 = 31', answer: 13 },
+  { question: '(? - 2) × 5 = 35', answer: 9 }
 ];
 
 const bananaFallbackPuzzles = [
-  { question: '\u{1F34C} + \u{1F34C} = 20', answer: 10 },
-  { question: '\u{1F34C} + \u{1F34C} + \u{1F34C} = 24', answer: 8 },
-  { question: '\u{1F34C} * 4 = 36', answer: 9 },
-  { question: '(\u{1F34C} + 3) * 2 = 26', answer: 10 },
-  { question: '(\u{1F34C} * 3) - 7 = 32', answer: 13 },
-  { question: '\u{1F34C} * \u{1F34C} = 49', answer: 7 },
-  { question: '\u{1F34C} + \u{1F34C} + 5 = 31', answer: 13 },
-  { question: '(\u{1F34C} - 2) * 5 = 35', answer: 9 }
+  { question: '? + ? = 20', answer: 10 },
+  { question: '? + ? + ? = 24', answer: 8 },
+  { question: '? * 4 = 36', answer: 9 },
+  { question: '(? + 3) * 2 = 26', answer: 10 },
+  { question: '(? * 3) - 7 = 32', answer: 13 },
+  { question: '? * ? = 49', answer: 7 },
+  { question: '? + ? + 5 = 31', answer: 13 },
+  { question: '(? - 2) * 5 = 35', answer: 9 }
 ];
 
 export function normalize(data) {
