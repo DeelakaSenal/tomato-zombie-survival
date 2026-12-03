@@ -206,12 +206,22 @@
           </div>
         </section>
 
-        <section class="card side">
-          <h3>🏆 Leaderboard</h3>
-          <ol id="board">
-            <li>No scores yet</li>
-          </ol>
-          <div class="small">Scores are stored in SQLite.</div>
+        <section class="card side leaderboard-card">
+          <div class="leaderboard-heading">
+            <h3>🏆 Leaderboard</h3>
+            <span class="leaderboard-limit">Top 10</span>
+          </div>
+          <div class="leaderboard-table" role="table" aria-label="Top player leaderboard">
+            <div class="leaderboard-header" role="row">
+              <span role="columnheader">Rank</span>
+              <span role="columnheader">Player</span>
+              <span role="columnheader">Best</span>
+            </div>
+            <div id="board" class="leaderboard-rows" role="rowgroup">
+              <div class="leaderboard-empty">Loading scores…</div>
+            </div>
+          </div>
+          <div class="small leaderboard-source">Scores are stored in SQLite.</div>
         </section>
       </aside>
     </div>

@@ -1,4 +1,3 @@
-
 import {
   registerPlayer as apiRegister,
   loginPlayer as apiLogin,
@@ -197,18 +196,50 @@ async function refreshLeaderboard() {
     board.replaceChildren();
 
     if (!result.leaderboard.length) {
-      const item = document.createElement('li');
-      item.textContent = 'No scores yet';
-      board.appendChild(item);
+      const empty = document.createElement('div');
+      empty.className = 'leaderboard-empty';
+      empty.textContent = 'No scores yet — be the first survivor!';
+      board.appendChild(empty);
 
     } else {
-      result.leaderboard.forEach((player) => {
-        const item = document.createElement('li');
+      result.leaderboard.forEach((player, index) => {
+        const rank = index + 1;
+        const row = document.createElement('div');
+        row.className = 'leaderboard-row';
+        row.setAttribute('role', 'row');
 
-        item.textContent =
-          `${player.name} — ${player.best_score} (W${player.highest_wave})`;
+        if (player.player_id === currentPlayer.id) {
+          row.classList.add('is-current-player');
+        }
 
-        board.appendChild(item);
+        if (rank <= 3) {
+          row.classList.add(`rank-${rank}`);
+        }
+
+        const rankElement = document.createElement('span');
+        rankElement.className = 'leaderboard-rank';
+        rankElement.setAttribute('role', 'cell');
+        rankElement.textContent = rank <= 3 ? ['🥇', '🥈', '🥉'][rank - 1] : String(rank).padStart(2, '0');
+
+        const playerElement = document.createElement('span');
+        playerElement.className = 'leaderboard-player';
+        playerElement.setAttribute('role', 'rowheader');
+
+        const nameElement = document.createElement('strong');
+        nameElement.textContent = player.name;
+
+        const waveElement = document.createElement('small');
+        waveElement.textContent = `Wave ${player.highest_wave}`;
+
+        playerElement.append(nameElement, waveElement);
+
+        const scoreElement = document.createElement('span');
+        scoreElement.className = 'leaderboard-score';
+        scoreElement.setAttribute('role', 'cell');
+        scoreElement.textContent = player.best_score.toLocaleString();
+
+        row.append(rankElement, playerElement, scoreElement);
+        board.appendChild(row);
       });
     }
 
