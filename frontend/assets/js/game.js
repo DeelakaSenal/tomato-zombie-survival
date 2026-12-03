@@ -940,46 +940,20 @@ function drawPlayer(p) {
 
   ctx.restore();
 
-  const gradient = ctx.createRadialGradient(
-    p.x - 5,
-    p.y - 6,
-    2,
-    p.x,
-    p.y,
-    p.r
-  );
-
-  gradient.addColorStop(0, '#ff8a80');
-  gradient.addColorStop(1, '#e0262a');
-
-  ctx.fillStyle = gradient;
+  ctx.fillStyle = '#263746';
   ctx.beginPath();
-  ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+  ctx.ellipse(p.x, p.y + 5, 11, 13, 0, 0, Math.PI * 2);
   ctx.fill();
 
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = '#8c1014';
-  ctx.stroke();
+  ctx.fillStyle = '#d7a47c';
+  ctx.beginPath();
+  ctx.arc(p.x, p.y - 7, 8, 0, Math.PI * 2);
+  ctx.fill();
 
-  ctx.fillStyle = '#3fae4a';
-
-  for (let i = 0; i < 5; i++) {
-    const t = i / 5 * Math.PI * 2;
-
-    ctx.beginPath();
-
-    ctx.ellipse(
-      p.x + Math.cos(t) * 5,
-      p.y - p.r + 3 + Math.sin(t) * 3,
-      6,
-      2.5,
-      t,
-      0,
-      Math.PI * 2
-    );
-
-    ctx.fill();
-  }
+  ctx.fillStyle = '#35271f';
+  ctx.beginPath();
+  ctx.arc(p.x, p.y - 10, 8, Math.PI, Math.PI * 2);
+  ctx.fill();
 
   ctx.fillStyle = '#fff';
   ctx.beginPath();

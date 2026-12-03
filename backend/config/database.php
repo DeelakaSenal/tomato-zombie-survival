@@ -2,7 +2,13 @@
 
 declare(strict_types=1);
 
-$database = getenv('DB_PATH') ?: __DIR__ . '/../../database/tomato_zombie_survival.sqlite';
+$defaultDatabase = __DIR__ . '/../../database/zombie_survival.sqlite';
+$legacyDatabase = __DIR__ . '/../../database/tomato_zombie_survival.sqlite';
+$database = getenv('DB_PATH') ?: (
+	!is_file($defaultDatabase) && is_file($legacyDatabase)
+		? $legacyDatabase
+		: $defaultDatabase
+);
 
 try {
 	$pdo = new PDO(

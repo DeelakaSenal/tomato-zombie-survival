@@ -1,9 +1,9 @@
 
-# 🍅 Tomato Zombie Survival
+# Zombie Survival
 
-Tomato Zombie Survival is a 2D browser-based survival game developed for the CIS046-3 Software For Enterprise assignment.
+Zombie Survival is a 2D browser-based survival game developed for the CIS046-3 Software For Enterprise assignment. Play as one human survivor, fight off approaching zombies, and survive increasingly difficult waves.
 
-The player controls a tomato character, shoots approaching zombies, survives increasingly difficult waves and solves a tomato number puzzle after losing a life to earn a life back.
+After losing a life, solve a number puzzle for a chance to earn an extra life.
 
 ## Main Features
 
@@ -14,7 +14,7 @@ The player controls a tomato character, shoots approaching zombies, survives inc
 - Mouse aiming and shooting
 - Zombies that chase the player
 - Lives, score and increasing difficulty
-- Tomato number puzzle challenges
+- Number puzzle challenges for extra lives
 - Personal best score
 - Individual score tracking
 - Leaderboard
@@ -51,13 +51,13 @@ The player controls a tomato character, shoots approaching zombies, survives inc
 2. Enter the project directory:
 
    ```bash
-   cd tomato-zombie-survival
+   cd zombie-survival
    ```
 
 3. The SQLite database is created automatically on the first API request. To initialize it manually:
 
    ```bash
-   sqlite3 database/tomato_zombie_survival.sqlite < database/schema.sql
+   sqlite3 database/zombie_survival.sqlite < database/schema.sql
    ```
 
 4. Start the PHP development server from the project root:
@@ -77,7 +77,7 @@ The player controls a tomato character, shoots approaching zombies, survives inc
    - Copy the EmailJS public key, service ID and template ID into `frontend/assets/js/emailjs-config.js`.
    - Restrict the EmailJS allowed origins to the deployed site and your local development origin.
 
-   The public key is intended for browser use. Do not put an EmailJS private key in frontend code. Verification links expire after 24 hours, and existing accounts are kept verified during the automatic SQLite schema migration.
+   The public key is intended for browser use. Do not put an EmailJS private key in frontend code. Verification links expire after 24 hours, and existing accounts are kept verified during the automatic SQLite schema migration. When an older database file is present and the newly named database does not yet exist, the application continues using the existing file so saved accounts and scores remain available.
 
 ## Game Controls
 
@@ -112,7 +112,7 @@ Git is used to track development progress through meaningful commits and GitHub 
 ## Project Structure
 
 ```text
-tomato-zombie-survival/
+zombie-survival/
 ├── frontend/
 │   ├── index.html
 │   └── assets/
