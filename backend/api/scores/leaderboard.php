@@ -21,17 +21,7 @@ try {
 	);
 
 	$players = $statement->fetchAll();
-	$leaderboard = array_map(
-		static function (array $player): array {
-			return [
-				'player_id' => (int) $player['player_id'],
-				'name' => $player['name'],
-				'best_score' => (int) $player['best_score'],
-				'highest_wave' => (int) $player['highest_wave']
-			];
-		},
-		$players
-	);
+	$leaderboard = array_map('getLeaderboardPlayerResponse', $players);
 
 	$bestStatement = $pdo->prepare(
 		'SELECT COALESCE(MAX(score), 0) FROM scores WHERE player_id = :player_id'

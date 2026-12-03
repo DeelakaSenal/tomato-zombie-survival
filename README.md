@@ -54,23 +54,25 @@ The player controls a tomato character, shoots approaching zombies, survives inc
    cd tomato-zombie-survival
    ```
 
-3. The SQLite database is created automatically on the first API request. To initialize it manually:
+3. Copy `.env.example` to `.env` for local environment-specific settings. Keep secrets and local values in `.env`; `.env.example` should contain placeholders only and is the versioned template. PHP does not load `.env` files automatically, so configure your PHP server to provide those values as environment variables.
+
+4. The SQLite database is created automatically on the first API request. To initialize it manually:
 
    ```bash
    sqlite3 database/tomato_zombie_survival.sqlite < database/schema.sql
    ```
 
-4. Start the PHP development server from the project root:
+5. Start the PHP development server from the project root:
 
    ```bash
    php -S 127.0.0.1:8000
    ```
 
-5. Open the application:
+6. Open the application:
 
    `http://127.0.0.1:8000/frontend/`
 
-6. Configure EmailJS before registering players:
+7. Configure EmailJS before registering players:
 
    - Create an EmailJS email service and a template.
    - In the template, set the recipient to `{{to_email}}`, address the player as `{{to_name}}`, and include `{{verification_link}}` as the verification link.
@@ -78,6 +80,16 @@ The player controls a tomato character, shoots approaching zombies, survives inc
    - Restrict the EmailJS allowed origins to the deployed site and your local development origin.
 
    The public key is intended for browser use. Do not put an EmailJS private key in frontend code. Verification links expire after 24 hours, and existing accounts are kept verified during the automatic SQLite schema migration.
+
+## Tests
+
+Run all PHP and JavaScript unit tests from the project root (PHP 8.1+ and Node.js required):
+
+```bash
+npm test
+```
+
+Run only the PHP or JavaScript suite with `npm run test:php` or `npm run test:js`. To see line, branch and function coverage for the JavaScript modules exercised by unit tests, run `npm run test:coverage`. Canvas gameplay and DOM event flows are browser-level behavior and are not included in this unit-test coverage report.
 
 ## Game Controls
 
@@ -113,6 +125,8 @@ Git is used to track development progress through meaningful commits and GitHub 
 
 ```text
 tomato-zombie-survival/
+├── tests/
+│   └── run.php
 ├── frontend/
 │   ├── index.html
 │   └── assets/
