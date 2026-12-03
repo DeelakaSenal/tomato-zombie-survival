@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "npm run test:php && npm run test:js",
+    "test:php": "php tests/run.php",
+    "test:js": "node --test tests/js/*.test.js",
+    "test:coverage": "node --experimental-test-coverage --test tests/js/*.test.js"
+  }
+}

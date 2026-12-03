@@ -8,7 +8,7 @@ requireMethod('POST');
 $data = getJsonInput();
 $token = $data['token'] ?? '';
 
-if (!is_string($token) || !preg_match('/^[a-f0-9]{64}$/', $token)) {
+if (!isValidVerificationToken($token)) {
 	sendJson([
 		'success' => false,
 		'message' => 'This verification link is invalid or has expired.'

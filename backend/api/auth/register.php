@@ -7,37 +7,18 @@ requireMethod('POST');
 
 $data = getJsonInput();
 
-$name = trim($data['name'] ?? '');
-$email = strtolower(trim($data['email'] ?? ''));
-$password = $data['password'] ?? '';
+$registration = validateRegistrationData($data);
 
-if ($name === '' || $email === '' || $password === '') {
+if (isset($registration['error'])) {
 	sendJson([
 		'success' => false,
-		'message' => 'All fields are required.'
+		'message' => $registration['error']
 	], 422);
 }
 
-if (strlen($name) > 100) {
-	sendJson([
-		'success' => false,
-		'message' => 'Name must be 100 characters or fewer.'
-	], 422);
-}
-
-if (!filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($email) > 150) {
-	sendJson([
-		'success' => false,
-		'message' => 'Please enter a valid email address.'
-	], 422);
-}
-
-if (strlen($password) < 8) {
-	sendJson([
-		'success' => false,
-		'message' => 'Password must contain at least 8 characters.'
-	], 422);
-}
+$name = $registration['name'];
+$email = $registration['email'];
+$password = $registration['password'];
 
 try {
 	$check = $pdo->prepare(

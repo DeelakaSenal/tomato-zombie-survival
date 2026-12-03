@@ -33,7 +33,7 @@ const bananaFallbackPuzzles = [
   { question: '(? - 2) * 5 = 35', answer: 9 }
 ];
 
-function normalize(data) {
+export function normalize(data) {
   if (
     typeof data.question !== 'string' ||
     !Number.isFinite(Number(data.solution))

@@ -6,8 +6,8 @@ require_once __DIR__ . '/../../config/database.php';
 requireMethod('POST');
 
 $data = getJsonInput();
-$email = strtolower(trim($data['email'] ?? ''));
-$password = $data['password'] ?? '';
+$email = normalizeEmail($data['email'] ?? null);
+$password = is_string($data['password'] ?? null) ? $data['password'] : '';
 
 if ($email === '' || $password === '') {
 	sendJson([
